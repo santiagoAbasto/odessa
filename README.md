@@ -28,24 +28,24 @@
 
 <img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 📑 Contenido
+## <img src="docs/readme/ic-indice.svg" width="24" height="24" alt=""> Contenido
 
 - [El problema](#-el-problema)
 - [La solución](#-la-solución)
 - [Funcionalidades](#-funcionalidades)
-- [Arquitectura](#️-arquitectura)
+- [Arquitectura](#-arquitectura)
 - [Flujos de trabajo](#-flujos-de-trabajo)
-- [Modelo de datos](#️-modelo-de-datos)
+- [Modelo de datos](#-modelo-de-datos)
 - [Criterios y decisiones](#-criterios-y-decisiones)
 - [Stack](#-stack)
-- [Estructura del repo](#️-estructura-del-repo)
+- [Estructura del repo](#-estructura-del-repo)
 - [Puesta en marcha](#-puesta-en-marcha)
 - [Pruebas y calidad](#-pruebas-y-calidad)
 - [Despliegue](#-despliegue)
 - [Estado y pendientes](#-estado-y-pendientes)
 - [Licencia y autoría](#-licencia-y-autoría)
 
-## 🧩 El problema
+## <img src="docs/readme/ic-problema.svg" width="24" height="24" alt=""> El problema
 
 Odessa Oil inspecciona, repara y certifica equipos a presión de sus clientes. Cada pieza tiene una o varias certificaciones (COS, COC…) que vencen, y un equipo que sale a operar con una certificación vencida es un riesgo y un incumplimiento. Antes de este sistema, la información vivía en una plataforma anterior (auditada en [`docs/auditoria-sistema-actual.md`](docs/auditoria-sistema-actual.md)) con problemas concretos:
 
@@ -57,7 +57,7 @@ Odessa Oil inspecciona, repara y certifica equipos a presión de sus clientes. C
 
 El detalle, punto por punto y con la solución aplicada, está en [`docs/problemas-y-oportunidades.md`](docs/problemas-y-oportunidades.md).
 
-## 💡 La solución
+## <img src="docs/readme/ic-solucion.svg" width="24" height="24" alt=""> La solución
 
 Una plataforma web multiempresa que registra el **inventario de cada cliente**, sus **informes de inspección** y vencimientos, y el **recorrido del equipo por el taller**, con aislamiento estricto entre organizaciones y auditoría de cada cambio.
 
@@ -74,13 +74,13 @@ Una plataforma web multiempresa que registra el **inventario de cada cliente**, 
 
 El detalle está en la [matriz de roles y permisos](docs/matriz-roles-permisos.md), que se genera desde `Permissions::roleMatrix()`.
 
-## ✨ Funcionalidades
+## <img src="docs/readme/ic-funcionalidades.svg" width="24" height="24" alt=""> Funcionalidades
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-### 📦 Inventario
+### Inventario
 
 - Piezas, equipos genéricos y **sets** (equipos armados con varias piezas), con buscador predictivo por serie, código o referencia del cliente.
 - Ficha del equipo con **bitácora de inspecciones**, documentos privados, comentarios y trazabilidad completa.
@@ -91,7 +91,7 @@ El detalle está en la [matriz de roles y permisos](docs/matriz-roles-permisos.m
 </td>
 <td width="50%" valign="top">
 
-### 🧾 Informes de inspección
+### Informes de inspección
 
 - Informe con una **línea de dictamen por pieza y servicio** (resultado, vencimiento y precinto).
 - Borrador oculto al cliente; **solo el informe final** fija estado y vencimiento.
@@ -103,7 +103,7 @@ El detalle está en la [matriz de roles y permisos](docs/matriz-roles-permisos.m
 <tr>
 <td valign="top">
 
-### 🔧 Taller
+### Taller
 
 - **Envíos del cliente**: borrador, envío y recepción por el taller pieza por pieza (con recepción parcial y aviso de lo que no llegó).
 - Ingreso directo al taller sin envío previo.
@@ -114,7 +114,7 @@ El detalle está en la [matriz de roles y permisos](docs/matriz-roles-permisos.m
 </td>
 <td valign="top">
 
-### 📊 Reportes, avisos y administración
+### Reportes, avisos y administración
 
 - Panel con indicadores y reportes por empresa (status, vencimientos y trabajos) en pantalla y Excel.
 - **Avisos de recertificación** por correo según la fecha límite de envío, y campana de notificaciones.
@@ -127,7 +127,7 @@ El detalle está en la [matriz de roles y permisos](docs/matriz-roles-permisos.m
 
 <img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 🏗️ Arquitectura
+## <img src="docs/readme/ic-arquitectura.svg" width="24" height="24" alt=""> Arquitectura
 
 <p align="center">
   <img src="docs/readme/flujo.svg" alt="Cómo funciona: el cliente declara un envío, el taller lo recibe, inspecciona y repara, el informe final dicta por pieza, la aptitud se recalcula sola y el cliente recibe el aviso antes de que venza" width="100%">
@@ -166,7 +166,7 @@ flowchart LR
 | Interfaz | Inertia + React 19 con TypeScript estricto; las reglas viven en PHP y React recibe datos ya resueltos. |
 | Tareas programadas | El hosting no tiene cron de consola: una ruta `/cron` protegida dispara `schedule:run`, que vacía la cola de correos cada minuto. |
 
-## 🔄 Flujos de trabajo
+## <img src="docs/readme/ic-flujos.svg" width="24" height="24" alt=""> Flujos de trabajo
 
 ### Del envío del cliente al despacho
 
@@ -256,7 +256,7 @@ stateDiagram-v2
 
 La regla completa está en [`docs/flujos-de-negocio.md`](docs/flujos-de-negocio.md#3-cómo-se-determina-la-aptitud): solo cuentan los informes **finales**; los servicios operativos («No Aplica») no cambian el estado; gana el dictamen más reciente. Un informe pasa por borrador (oculto al cliente), preliminar opcional y final; un final se puede anular o eliminar con motivo, y siempre queda en la auditoría.
 
-## 🗃️ Modelo de datos
+## <img src="docs/readme/ic-datos.svg" width="24" height="24" alt=""> Modelo de datos
 
 ```mermaid
 erDiagram
@@ -341,7 +341,7 @@ Además: documentos polimórficos en disco privado (`documents`), comentarios, n
 
 <img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 🧭 Criterios y decisiones
+## <img src="docs/readme/ic-criterios.svg" width="24" height="24" alt=""> Criterios y decisiones
 
 | Decisión | Por qué |
 |---|---|
@@ -370,7 +370,7 @@ Además: documentos polimórficos en disco privado (`documents`), comentarios, n
 - Formulario público con honeypot y límite de 5 solicitudes por hora e IP; nunca pide contraseña.
 - La auditoría filtra contraseñas, tokens y secretos. El repositorio no contiene `.env`, datos de clientes, respaldos ni logs: **no fuerce la inclusión** de `.env`, `storage/` ni `dist/`.
 
-## 🧱 Stack
+## <img src="docs/readme/ic-stack.svg" width="24" height="24" alt=""> Stack
 
 | Capa | Tecnología | Versión |
 |---|---|---|
@@ -389,7 +389,7 @@ Además: documentos polimórficos en disco privado (`documents`), comentarios, n
 
 <sub>Versiones de `composer.lock` y `package-lock.json`.</sub>
 
-## 🗂️ Estructura del repo
+## <img src="docs/readme/ic-estructura.svg" width="24" height="24" alt=""> Estructura del repo
 
 ```text
 app/Actions/          casos de uso: envío, recepción, informe, recálculo de aptitud e importación
@@ -417,7 +417,7 @@ docs/                 documentación funcional, técnica y manuales
 
 <img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 🚀 Puesta en marcha
+## <img src="docs/readme/ic-arranque.svg" width="24" height="24" alt=""> Puesta en marcha
 
 **Requisitos:** PHP 8.3+ con `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `xml` y `zip`; Composer 2; Node.js 20+; MySQL 8+.
 
@@ -463,7 +463,7 @@ Todas están en [`.env.example`](.env.example), sin valores reales.
 | `php artisan odessa:reiniciar-a-inicial` | Vacía las pruebas de una base **nombrada** y recarga el inventario; sin `--confirmar` es una corrida de prueba |
 | `php artisan app:production-check` | Comprobación previa a producción |
 
-## 🧪 Pruebas y calidad
+## <img src="docs/readme/ic-pruebas.svg" width="24" height="24" alt=""> Pruebas y calidad
 
 ```bash
 php artisan test            # suite completa (incluye un recorrido de todas las pantallas con 4 roles)
@@ -474,7 +474,7 @@ npm run build               # build de producción
 
 `tests/Feature/` tiene 56 archivos de pruebas de comportamiento (aislamiento entre empresas, flujo del taller, aptitud, envíos, informes, seguridad de documentos, avisos, reinicio a inicial…). Las pruebas usan **SQLite en memoria**: no tocan ninguna base real. Para este README no se volvió a correr la suite.
 
-## 🚢 Despliegue
+## <img src="docs/readme/ic-despliegue.svg" width="24" height="24" alt=""> Despliegue
 
 Producción corre en un hosting administrado (Apache + PHP-FPM y MariaDB), sin Docker. Cada versión se publica así:
 
@@ -488,7 +488,7 @@ Las notificaciones por correo se encolan: producción necesita que se ejecute `p
 
 <img src="docs/readme/divider.svg" alt="" width="100%">
 
-## 📌 Estado y pendientes
+## <img src="docs/readme/ic-estado.svg" width="24" height="24" alt=""> Estado y pendientes
 
 - **En producción** en `sistema.odessaoil.com` al menos desde octubre de 2026 (las notas del servidor registran el cron y el correo desde el 08/10/2026), con entregas por lotes desde la versión 1.0 del 1 de septiembre de 2026 y el inventario inicial del cliente cargado el 30/10/2026.
 - **Último commit:** 6 de noviembre de 2026 (`e6ab2d3`), el comando `odessa:reiniciar-a-inicial` para dejar producción como el día de la puesta en marcha.
@@ -501,7 +501,7 @@ Pendientes documentados:
 
 <sub>El estado de producción sale del historial de git y de las notas del proyecto; no se comprobó en el servidor para este README.</sub>
 
-## 📄 Licencia y autoría
+## <img src="docs/readme/ic-licencia.svg" width="24" height="24" alt=""> Licencia y autoría
 
 Software propietario de Odessa Oil. No se autoriza su uso, copia ni distribución sin permiso.
 
