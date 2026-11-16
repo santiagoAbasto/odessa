@@ -503,6 +503,7 @@ export default function AssetShow({
                           >
                             <Button variant="ghost" size="sm" aria-label={`Editar la certificación ${cert.code}`}>
                               <Pencil aria-hidden />
+                              Editar
                             </Button>
                           </ExternalCertificationDialog>
                           <ConfirmButton
