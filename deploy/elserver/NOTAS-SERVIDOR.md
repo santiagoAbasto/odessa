@@ -14,8 +14,9 @@ base y de correo van únicamente en el `.env` del servidor (`chmod 600`).
 |---|---|
 | Ruta del proyecto | `/www/odessaoil.com/sistema.odessaoil.com` |
 | Document root | `/www/odessaoil.com/sistema.odessaoil.com/public` |
-| Servidor web | Apache detrás de un proxy inverso |
-| Acceso | WebSSH desde `my.latincloud.com` (no hay administrador de archivos) |
+| Servidor web | LiteSpeed desde la migración del 18/12/2026 (antes, Apache detrás de un proxy inverso) |
+| Acceso | WebSSH desde `my.latincloud.com` o SSH (fila de abajo); no hay administrador de archivos |
+| SSH | `ssh USUARIO@ssh.latincloud.app` (usuario y clave en el panel de LatinCloud) |
 | FTP | `ftp.odessaoil.com`, puerto 21 |
 
 ---
@@ -28,6 +29,9 @@ Es la trampa principal de este servidor.
 |---|---|---|
 | Consola (SSH, `php artisan`, `composer`) | 8.3 | **no** |
 | Web (`FPM/FastCGI`, lo que atiende las páginas) | 8.4.3 | **sí** (1.22.4) |
+
+Después de la migración del 18/12/2026 los dos son 8.4 (consola 8.4.28, web
+8.4.29). La `ext-zip` de la consola no se volvió a verificar.
 
 Verificar una extensión con `php -m` por SSH **no dice nada** sobre lo que
 tiene disponible la aplicación. Para el entorno web hay que mirar un
@@ -134,6 +138,11 @@ Ojo con el servidor: al activar el servicio el panel muestra
 `vsmtp.odessaoil.com`, pero su certificado está emitido a nombre de
 `smtp.correoseguro.co` y la conexión falla por TLS. El correcto figura en
 Correo Electrónico → la casilla → «Configuración de tu cuenta de correo».
+
+**Atención (18/12/2026):** la migración del server volvió a bloquear la salida
+SMTP y borró la casilla `noreply@odessaoil.com`. La casilla ya se recreó y su
+clave está en el `.env`; falta que LatinCloud habilite la salida del server
+nuevo (ticket FGL-NQXCS-819). Ver el punto 8.
 
 Lo que sigue es el diagnóstico original, para entender por qué hizo falta.
 
@@ -308,6 +317,55 @@ Ojo: la primera vez que corra, manda de una vez todo lo que se haya acumulado.
 
    Revisar también la carpeta de spam. Si llega, los usuarios ya creados
    pueden pedir su enlace desde «¿Olvidó su contraseña?».
+
+---
+
+## 8. Si el sitio cae después de una migración de LatinCloud
+
+Pasó el 18/12/2026: LatinCloud migró el sitio a otro server y se rompieron
+cuatro cosas a la vez. Revisarlas en este orden:
+
+1. **Error 500 en todas las páginas, con los estáticos en 200.** Falla Laravel,
+   no el servidor web:
+
+   ```bash
+   curl -s -o /dev/null -w "%{http_code}\n" https://sistema.odessaoil.com/build/manifest.json
+   ```
+
+   El `laravel.log` puede no registrar nada si el error ocurre al arrancar. El
+   error real lo muestran estos dos:
+
+   ```bash
+   php artisan optimize:clear
+   php artisan db:show
+   ```
+
+2. **`SQLSTATE[HY000] [1045] Access denied`.** La clave de la base dejó de
+   coincidir. En el panel, Bases de datos → el usuario → «Generar Nueva»; poner
+   esa clave en `DB_PASSWORD` del `.env` (entre comillas) y correr
+   `php artisan config:clear`. La información no se toca: es un problema de
+   acceso.
+3. **`SQLSTATE[HY000] [2002] No route to host`.** La base no responde. El
+   21/12/2026 fue un corte de LatinCloud de unos 25 minutos: la base desapareció
+   del panel y volvió sola con la misma IP. No crear una base nueva: reclamar a
+   soporte y esperar.
+4. **Correo.** Probar el envío con el comando del punto 7. Si da
+   `Connection refused`, es el firewall del server (punto 4) y solo lo puede
+   habilitar LatinCloud; cambiar el host o el puerto no sirve. Para probar un
+   puerto sin artisan:
+
+   ```bash
+   timeout 6 bash -c "exec 3<>/dev/tcp/smtp.correoseguro.co/587" && echo ABIERTO || echo CERRADO
+   ```
+
+   Revisar también que la casilla `noreply@odessaoil.com` exista y tenga un cupo
+   diario mayor que 0.
+5. **Archivos subidos.** Revisar que `storage/app/documents` tenga archivos. El
+   18/12/2026 quedó vacío y se perdieron 6 PDFs; solo LatinCloud puede
+   recuperarlos del server anterior.
+
+Después de cualquier cambio en el `.env`, vaciar el opcache (punto 2) y abrir
+`https://sistema.odessaoil.com/ingresar` para verificar.
 
 ---
 

@@ -202,3 +202,45 @@ php artisan odessa:reiniciar-a-inicial ~/hasa.json --base="$DB" --conservar=dd@o
 Si algo no está bien, se restaura el dump del paso 1 sobre **esa** base (ver
 «Restaurar la base de datos» más arriba). El código nuevo del comando tiene que
 estar desplegado antes (y el opcache vaciado).
+
+### Variante: dejar la base vacía, sin recargar productos
+
+Si no se quiere recargar ningún inventario (así se hizo el 21/12/2026, a pedido
+de Daniel), se pasa un archivo con una lista vacía. El comando hace todo lo demás
+igual: vacía lo operativo, conserva solo los usuarios y la empresa indicados y no
+carga ningún producto ni equipo.
+
+```bash
+echo '[]' > ~/inventario-vacio.json
+php artisan odessa:reiniciar-a-inicial ~/inventario-vacio.json --base="$DB" --conservar=dd@odessaoil.com,CORREO_DEL_OTRO_USUARIO --org=ODESSA
+```
+
+`--org` es el código corto de la empresa que queda; las demás se borran con sus
+datos. La empresa que queda mantiene su habilitación de operaciones tal como
+estaba: si no tenía ninguna, hay que habilitarlas después en Administración.
+
+Antes de correrlo en producción conviene probarlo en una copia: bajar el
+respaldo a la Mac, cargarlo en una base de descarte nueva y correr el comando con
+`DB_DATABASE=<base de descarte>` y `--base=<base de descarte>`. Si `--base` no
+coincide con la base conectada, el comando no hace nada.
+
+### Sacar la base limpia para entregarla
+
+Para entregar la base vacía conviene la estructura completa y los datos sin
+sesiones, caché ni tokens:
+
+```bash
+C="--defaults-extra-file=$HOME/.odessa-backup.cnf --single-transaction --no-tablespaces"
+{ mysqldump $C --no-data "$DB"; mysqldump $C --no-create-info --ignore-table="$DB".sessions --ignore-table="$DB".cache --ignore-table="$DB".cache_locks --ignore-table="$DB".password_reset_tokens --ignore-table="$DB".password_invitation_tokens --ignore-table="$DB".jobs --ignore-table="$DB".failed_jobs "$DB"; } > ~/backups/base-limpia-$(date +%Y%m%d).sql
+```
+
+Si `~/.odessa-backup.cnf` no existe (puede perderse en una migración del
+hosting), se genera uno temporal desde la configuración de Laravel y se borra al
+terminar:
+
+```bash
+php artisan tinker --execute='$d=config("database.connections.mysql"); file_put_contents(getenv("HOME")."/.odessa-backup.cnf", "[client]\nhost=".$d["host"]."\nport=".$d["port"]."\nuser=".$d["username"]."\npassword=\"".addcslashes($d["password"],"\"\\")."\"\n");' && chmod 600 ~/.odessa-backup.cnf
+```
+
+Para bajar un archivo a la Mac, `scp` a una ruta relativa falla en este hosting;
+funciona `ssh USUARIO@ssh.latincloud.app 'cat ~/ARCHIVO' > ARCHIVO`.
